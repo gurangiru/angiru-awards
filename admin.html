@@ -82,7 +82,7 @@
 
     <section class="card">
       <div class="topline"><h2>Fase de indicações</h2><span id="phase-pill" class="pill closed">Fechada</span></div>
-      <p class="intro" style="text-align:left;margin:0 0 12px">A abertura ou o fechamento vale para todas as seis categorias. Ao fechar, os participantes deixam de poder enviar ou editar indicações.</p>
+      <p class="intro" style="text-align:left;margin:0 0 12px">A abertura ou o fechamento vale para todas as categorias. Ao fechar, os participantes deixam de poder enviar ou editar indicações.</p>
       <button id="phase-button" class="full" type="button">Abrir fase de indicações</button>
     </section>
 
@@ -488,7 +488,7 @@
       item.append(el("strong", "", n.category_name + " · " + n.nominee_display_name));
       item.append(document.createTextNode(" "));
       item.append(el("span", "pill " + statusClass, statusLabel));
-      item.append(el("p", "", "Perfil indicado: " + n.nominee_nickname));
+      item.append(el("p", "", (n.nominee_nickname ? "Identificação complementar: @" + n.nominee_nickname : "Sem nickname de perfil")));
       item.append(el("p", "", "Indicado por: " + (n.participant_label || "Participante não identificado") + (n.participant_nickname ? " · @" + n.participant_nickname : "")));
       item.append(el("p", "", "Enviada: " + new Date(n.created_at).toLocaleString("pt-BR") + (n.updated_at !== n.created_at ? " · Editada: " + new Date(n.updated_at).toLocaleString("pt-BR") : "")));
       if (n.review_note) item.append(el("p", "", "Observação: " + n.review_note));
@@ -536,7 +536,8 @@
     nominees.forEach(n => {
       const item = el("div", "rowitem");
       item.append(el("strong", "", n.category_name + " · " + n.display_name));
-      item.append(el("p", "", "Perfil: " + n.nickname));
+      if (n.nickname) item.append(el("p", "", "Perfil: @" + n.nickname));
+      else item.append(el("p", "", "Indicação sem perfil vinculado."));
       item.append(el("p", "", n.is_published ? "Publicado" : "Aguardando publicação"));
       root.append(item);
     });
