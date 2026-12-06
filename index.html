@@ -82,18 +82,11 @@
       <div class="notice" id="phase-notice">✧ Uma celebração da comunidade · participe por etapas</div>
     </section>
     <section>
-      <div class="section-head"><h2>As categorias</h2><p>Algumas das categorias que vão animar a premiação.</p></div>
-      <div class="grid">
-        <article class="category"><span class="emoji">😂</span><h3>Mais engraçado</h3><p>Quem sempre consegue arrancar boas risadas?</p></article>
-        <article class="category"><span class="emoji">🕵️</span><h3>Mais misterioso</h3><p>Aquela pessoa que guarda sempre um ar de mistério.</p></article>
-        <article class="category"><span class="emoji">👻</span><h3>Mais provável de sumir</h3><p>Some por um tempo e reaparece como se nada tivesse acontecido.</p></article>
-        <article class="category"><span class="emoji">🎭</span><h3>Rei ou rainha do drama</h3><p>Uma entrada triunfal nunca é demais.</p></article>
-        <article class="category"><span class="emoji">💖</span><h3>Melhor companhia</h3><p>Quem faz qualquer conversa ficar melhor?</p></article>
-        <article class="category"><span class="emoji">🌪️</span><h3>Maior criador de caos</h3><p>Onde essa pessoa chega, alguma coisa acontece!</p></article>
-      </div>
+      <div class="section-head"><h2>As categorias</h2><p>22 categorias para celebrar pessoas, histórias, personagens e momentos inesquecíveis do Putoverso.</p></div>
+      <div class="grid" id="categories-grid"><p class="muted">Carregando as categorias…</p></div>
     </section>
     <section id="nomination-area">
-      <div class="section-head"><h2>Indique quem faz parte da nossa história</h2><p>Use seu código individual para indicar membros do Putoverso. Você pode preencher apenas as categorias que desejar.</p></div>
+      <div class="section-head"><h2>Faça suas indicações</h2><p>Use seu código individual para indicar pessoas, perfis, personagens, eventos ou outras figuras do Putoverso. Você pode preencher apenas as categorias que desejar.</p></div>
       <div class="nomination-panel">
         <div id="nomination-access">
           <label for="nomination-code">Seu código individual de indicação</label>
@@ -109,11 +102,11 @@
       </div>
     </section>
     <section id="official-nominees" class="hidden">
-      <div class="section-head"><h2>Candidatos oficiais</h2><p>Conheça os membros indicados e aprovados pela organização em cada categoria.</p></div>
+      <div class="section-head"><h2>Candidatos oficiais</h2><p>Conheça as indicações aprovadas pela organização em cada categoria.</p></div>
       <div id="official-nominees-grid" class="grid"></div>
     </section>
     <section id="voting-area" class="hidden">
-      <div class="section-head"><h2>Chegou a hora de votar!</h2><p>Use seu código individual de votação e escolha uma pessoa em cada categoria aberta. Você pode votar em uma categoria por vez.</p></div>
+      <div class="section-head"><h2>Chegou a hora de votar!</h2><p>Use seu código individual de votação e escolha uma opção em cada categoria aberta. Você pode votar em uma categoria por vez.</p></div>
       <div class="voting-panel">
         <div id="voting-access">
           <label for="voting-code">Seu código individual de votação</label>
@@ -132,7 +125,7 @@
     <section>
       <div class="section-head"><h2>Como vai funcionar?</h2><p>Simples, divertido e com privacidade.</p></div>
       <div class="how">
-        <div class="step"><b>01 · Indique</b>Escolha um membro da comunidade em cada categoria.</div>
+        <div class="step"><b>01 · Indique</b>Indique alguém ou algo em cada categoria.</div>
         <div class="step"><b>02 · Vote</b>O sistema identificará a participação para evitar votos repetidos, sem expor suas escolhas.</div>
         <div class="step"><b>03 · Descubra</b>Depois da apuração, os vencedores serão revelados no mural da premiação.</div>
       </div>
@@ -209,7 +202,7 @@
             card.setAttribute("aria-labelledby", heading.id);
             card.append(heading);
             if (category.description) card.append(makeField("p", category.description));
-            const nameLabel = makeField("label", "Nome de exibição");
+            const nameLabel = makeField("label", "Nome da indicação");
             const nameInput = document.createElement("input");
             nameInput.id = "nomination-name-" + category.slug;
             nameLabel.htmlFor = nameInput.id;
@@ -217,10 +210,10 @@
             nameInput.maxLength = 100;
             nameInput.required = false;
             nameInput.autocomplete = "off";
-            nameInput.placeholder = "Nome como aparece na comunidade";
+            nameInput.placeholder = "Nome da pessoa, perfil ou item";
             nameInput.value = saved ? saved.nominee_display_name : "";
             nameInput.dataset.field = "name";
-            const nickLabel = makeField("label", "Nickname do Angiru");
+            const nickLabel = makeField("label", "Nickname do Angiru (opcional)");
             const nickInput = document.createElement("input");
             nickInput.id = "nomination-nickname-" + category.slug;
             nickLabel.htmlFor = nickInput.id;
@@ -228,7 +221,7 @@
             nickInput.maxLength = 40;
             nickInput.required = false;
             nickInput.autocomplete = "off";
-            nickInput.placeholder = "Nickname do perfil";
+            nickInput.placeholder = "Se houver um perfil no Angiru";
             nickInput.value = saved ? saved.nominee_nickname : "";
             nickInput.dataset.field = "nickname";
             card.append(nameLabel,nameInput,nickLabel,nickInput);
@@ -281,7 +274,7 @@
             const name = card.querySelector('[data-field="name"]').value.trim();
             const nickname = card.querySelector('[data-field="nickname"]').value.trim();
             if (!name && !nickname) continue;
-            if (!name || !nickname) throw new Error("Preencha nome e nickname ou deixe os dois campos vazios em cada categoria.");
+            if (!name) throw new Error("Informe o nome da indicação. O nickname do Angiru é opcional.");
             const {error} = await nominationClient.rpc("submit_award_nomination", {
               p_code:code,
               p_category_slug:category.slug,
@@ -328,14 +321,17 @@
             card.className = "candidate";
             const name = document.createElement("h3");
             name.textContent = nominee.display_name;
-            const profile = document.createElement("p");
-            const link = document.createElement("a");
-            link.href = "https://angiru.com.py/profiles/" + encodeURIComponent(nominee.nickname) + "/";
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.textContent = "@" + nominee.nickname;
-            profile.append(link);
-            card.append(name, profile);
+            card.append(name);
+            if (nominee.nickname) {
+              const profile = document.createElement("p");
+              const link = document.createElement("a");
+              link.href = "https://angiru.com.py/profiles/" + encodeURIComponent(nominee.nickname) + "/";
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.textContent = "@" + nominee.nickname;
+              profile.append(link);
+              card.append(profile);
+            }
             group.append(card);
           });
           grid.append(group);
@@ -515,5 +511,48 @@
       loadResults();
     })();
   </script>
+
+    (async function loadCategoryShowcase(){
+      const grid = document.getElementById("categories-grid");
+      const client = window.supabase.createClient(
+        "https://cnymotrqygsrnjouemxy.supabase.co",
+        "sb_publishable_U5_Xyvm-dGZHA6U4jYbMKw_XdaMsjVc"
+      );
+      const icons = {
+        "mais-engracado":"😂","mais-misterioso":"🕵️","mais-provavel-de-sumir":"👻",
+        "rei-ou-rainha-do-drama":"🎭","melhor-companhia":"💖","maior-criador-de-caos":"🌪️",
+        "melhor-participante-frequente":"🌟","melhor-participante-ocasional":"✨",
+        "melhor-participante-falecido":"🕯️","melhor-participante-sumido":"🫥",
+        "melhor-evento":"🎉","melhor-pior-dia":"🫠","melhor-anonimo":"🎭",
+        "musa-da-comunidade":"👑","muso-da-comunidade":"👑","pior-argentino-a":"⚽",
+        "melhor-gura":"🌀","melhor-pior-xingamento-da-bombom":"💋",
+        "melhor-musica-dedicada":"🎵","melhor-boneco-satanico":"🪆",
+        "melhor-topico":"💬","melhor-quadrupede":"🐾"
+      };
+      try {
+        const {data,error} = await client.from("award_categories")
+          .select("slug,name,description,sort_order").order("sort_order");
+        if (error) throw error;
+        grid.replaceChildren();
+        (data || []).forEach(category => {
+          const card = document.createElement("article");
+          card.className = "category";
+          const emoji = document.createElement("span");
+          emoji.className = "emoji";
+          emoji.textContent = icons[category.slug] || "✨";
+          const title = document.createElement("h3");
+          title.textContent = category.name;
+          const description = document.createElement("p");
+          description.textContent = category.description || "Uma das categorias da nossa celebração.";
+          card.append(emoji,title,description);
+          grid.append(card);
+        });
+        if (!grid.children.length) grid.textContent = "As categorias ainda não estão disponíveis.";
+      } catch (error) {
+        grid.textContent = "Não foi possível carregar as categorias agora. Tente atualizar a página.";
+        console.error(error);
+      }
+    })();
+
 </body>
 </html>
